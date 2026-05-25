@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { signIn, signUp, getSession } from "@/lib/api-client";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -15,30 +15,27 @@ function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session) nav({ to: "/vault" });
-    });
-    supabase.auth.getSession().then(({ data }) => {
+    // TODO: migrate auth state listener to new auth system
+    getSession().then(({ data }) => {
       if (data.session) nav({ to: "/vault" });
-    });
-    return () => sub.subscription.unsubscribe();
+    }).catch(() => {});
   }, [nav]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr(null);
     setLoading(true);
-    const fn =
-      mode === "signin"
-        ? supabase.auth.signInWithPassword({ email, password })
-        : supabase.auth.signUp({
-            email,
-            password,
-            options: { emailRedirectTo: window.location.origin + "/vault" },
-          });
-    const { error } = await fn;
-    setLoading(false);
-    if (error) setErr(error.message);
+    try {
+      if (mode === "signin") {
+        await signIn(email, password);
+      } else {
+        await signUp(email, password);
+      }
+    } catch (error: any) {
+      setErr(error?.message ?? "An error occurred");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -71,7 +68,7 @@ function LoginPage() {
           secure terminal // auth.handshake
         </div>
         <h1 className="mt-4 text-2xl">
-          {mode === "signin" ? "▸ identify yourself" : "▸ register new operator"}
+          {mode === "signin" ? "â–¸ identify yourself" : "â–¸ register new operator"}
         </h1>
         <p className="mt-1 text-xs text-[#7fffb0]/70">
           access classified payload. failure logs to /dev/null.
@@ -102,7 +99,7 @@ function LoginPage() {
 
         {err && (
           <div className="mt-3 border border-[#ff2bd6]/60 bg-[#ff2bd6]/10 px-3 py-2 text-xs text-[#ff2bd6]">
-            ✕ {err}
+            âœ• {err}
           </div>
         )}
 
@@ -118,7 +115,7 @@ function LoginPage() {
           onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
           className="mt-3 w-full text-[10px] uppercase tracking-[0.3em] text-[#ff2bd6] hover:underline"
         >
-          {mode === "signin" ? "no operator id? register →" : "already registered? sign in →"}
+          {mode === "signin" ? "no operator id? register â†'" : "already registered? sign in â†'"}
         </button>
       </form>
     </div>

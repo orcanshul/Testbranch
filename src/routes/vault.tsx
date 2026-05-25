@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { getSession, signOut } from '@/lib/api-client';
 
 export const Route = createFileRoute("/vault")({
   component: VaultPage,
@@ -11,14 +11,11 @@ function VaultPage() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
+    getSession().then(({ data }) => {
       if (!data.session) nav({ to: "/login" });
       else setReady(true);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (!session) nav({ to: "/login" });
-    });
-    return () => sub.subscription.unsubscribe();
+    // TODO: migrate auth state listener to new auth system
   }, [nav]);
 
   if (!ready) return null;
@@ -34,7 +31,7 @@ function VaultPage() {
         }}
       />
       <div className="text-[10px] uppercase tracking-[0.4em] text-[#3fffb0]">
-        ▸ payload decrypted // classification: feline
+        â–¸ payload decrypted // classification: feline
       </div>
       <h1 className="mt-3 text-3xl md:text-5xl font-black">
         <span className="text-[#ff2bd6]">/// </span>BEHOLD<span className="text-[#3fffb0]">.</span>
@@ -51,12 +48,12 @@ function VaultPage() {
       </p>
       <button
         onClick={async () => {
-          await supabase.auth.signOut();
+          await signOut();
           nav({ to: "/" });
         }}
         className="mt-6 border border-[#ff2bd6] px-5 py-2 text-[10px] uppercase tracking-[0.4em] text-[#ff2bd6] hover:bg-[#ff2bd6] hover:text-black transition"
       >
-        ▸ disconnect
+        â–¸ disconnect
       </button>
     </div>
   );
