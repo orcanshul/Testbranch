@@ -1,0 +1,25 @@
+[project]
+name = "anshuls website"
+schema_version = "1.0"
+
+[supabase]
+# url = ""
+# service_key = ""  # Or set SUPABASE_SERVICE_KEY env var
+
+[azure]
+resource_group = ""
+aks_cluster = ""
+container_registry = ""
+postgres_host = ""
+postgres_database = ""
+apim_name = ""
+blob_storage_account = ""
+
+[llm]
+anthropic_model = "claude-sonnet-4-6"
+max_retries = 2
+temperature = 0.0
+
+[output]
+branch = "exodus/migrated"
+backend_dir = "backend"

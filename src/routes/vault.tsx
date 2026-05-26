@@ -31,7 +31,7 @@ function VaultPage() {
         }}
       />
       <div className="text-[10px] uppercase tracking-[0.4em] text-[#3fffb0]">
-        â–¸ payload decrypted // classification: feline
+        ─ payload decrypted // classification: feline
       </div>
       <h1 className="mt-3 text-3xl md:text-5xl font-black">
         <span className="text-[#ff2bd6]">/// </span>BEHOLD<span className="text-[#3fffb0]">.</span>
@@ -53,7 +53,7 @@ function VaultPage() {
         }}
         className="mt-6 border border-[#ff2bd6] px-5 py-2 text-[10px] uppercase tracking-[0.4em] text-[#ff2bd6] hover:bg-[#ff2bd6] hover:text-black transition"
       >
-        â–¸ disconnect
+        ─ disconnect
       </button>
     </div>
   );
