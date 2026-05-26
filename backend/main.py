@@ -8,7 +8,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routes.auth import router as router_0
+
 
 app = FastAPI(
     title=os.getenv("APP_TITLE", "Exodus Backend"),
@@ -28,7 +28,7 @@ app.add_middleware(
 )
 
 # Register routers
-app.include_router(router_0, prefix="/api/auth", tags=["auth"])
+
 
 
 @app.get("/health")
