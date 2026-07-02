@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { signIn, signUp, getSession } from "@/lib/api-client";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -15,30 +15,27 @@ function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session) nav({ to: "/vault" });
-    });
-    supabase.auth.getSession().then(({ data }) => {
+    // TODO: migrate auth state listener to new auth system
+    getSession().then(({ data }) => {
       if (data.session) nav({ to: "/vault" });
     });
-    return () => sub.subscription.unsubscribe();
   }, [nav]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr(null);
     setLoading(true);
-    const fn =
-      mode === "signin"
-        ? supabase.auth.signInWithPassword({ email, password })
-        : supabase.auth.signUp({
-            email,
-            password,
-            options: { emailRedirectTo: window.location.origin + "/vault" },
-          });
-    const { error } = await fn;
+    try {
+      if (mode === "signin") {
+        await signIn(email, password);
+      } else {
+        await signUp(email, password);
+      }
+      nav({ to: "/vault" });
+    } catch (e: any) {
+      setErr(e.message);
+    }
     setLoading(false);
-    if (error) setErr(error.message);
   }
 
   return (
