@@ -1,0 +1,24 @@
+schema_version: '1.0'
+rows:
+- entity_name: auth
+  entity_type: auth
+  source_ref: auth_config
+  azure_target: entra_id_workforce
+  backend: none
+  service_name: routes
+  risk_tier: medium
+  risk_reasons:
+  - auth migration requires identity provider config
+  owner: null
+  notes: 'Review: is this app consumer-facing? If so, switch to Entra External ID.'
+  change: new
+open_questions:
+- key: identity_target
+  description: Which Entra ID flavor? Workforce (internal apps, employees) or External
+    ID (consumer-facing, B2C). Choose based on who logs in.
+  options:
+  - entra_id_workforce
+  - entra_external_id
+  - both_with_federation
+  default: entra_id_workforce
+  status: TODO_DECIDE
