@@ -1,7 +1,5 @@
-__pycache__/
-*.py[cod]
-.env
-.venv/
-venv/
-*.egg-info/
-.pytest_cache/
+bin/
+obj/
+*.user
+appsettings.*.local.json
+.vs/
